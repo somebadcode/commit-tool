@@ -18,28 +18,19 @@ check: prerequisites mod
 	@go vet ./...
 
 	@echo '==== Static check:'
-	@go tool -modfile=go.tool.mod staticcheck ./...
+	@go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 ./...
 
 	@echo '==== Vulnerability check:'
-	@go tool -modfile=go.tool.mod govulncheck ./...
+	@go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
 
 	@echo '==== Security check:'
-	@go tool -modfile=go.tool.mod gosec ./...
+	@go run github.com/securego/gosec/v2/cmd/gosec@v2.30.0 ./...
 
 mod:
 	@echo '==== Downloading dependencies:'
 	@go mod tidy -diff
 	@echo '==== Verifying mod file:'
 	@go mod verify
-
-	@echo '==== Verifying tool mod file:'
-	@go mod verify -modfile=go.tool.mod
-
-mod-tool:
-	@echo '==== Installing tooling:'
-	@go get -u -tool -modfile=go.tool.mod honnef.co/go/tools/cmd/staticcheck@v0.8.0
-	@go get -u -tool -modfile=go.tool.mod golang.org/x/vuln/cmd/govulncheck@v1.7.0
-	@go get -u -tool -modfile=go.tool.mod github.com/securego/gosec/v2/cmd/gosec@v2.28.0
 
 clean:
 	@rm -rf dist/
